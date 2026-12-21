@@ -8,14 +8,15 @@ that goes LOW once mains is lost. See `Schematic.png`.
 
 | Pin | Role |
 |-----|------|
-| P1 (PB1) | `OUT` – OK signal output (also drives the onboard LED) |
+| P4 (PB4) | `OUT` – OK signal output |
 | P3 (PB3) | Mains sense – EL817 collector, internal pull-up enabled |
+| P1 (PB1) | On-board LED – mirrors P4 |
 
-1. At power-up P1 is LOW for 1 s, then goes HIGH.
+1. At power-up P4 is LOW for 1 s, then goes HIGH.
 2. While mains is present, the optocoupler (half-wave, anti-parallel diode)
    pulls P3 LOW once every 20 ms.
-3. If P3 stays HIGH for 100 ms without a break, mains is considered lost and P1 goes LOW.
-4. P1 stays LOW (latched) until the 12V supply is removed and restored,
+3. If P3 stays HIGH for 50 ms without a break, mains is considered lost and P4 goes LOW.
+4. P4 stays LOW (latched) until the 12V supply is removed and restored,
    even if mains comes back.
 
 ## Hardware
@@ -38,8 +39,7 @@ immediately at power-up. Program with a USBtiny ISP:
 | VCC | 5V |
 | GND | GND |
 
-Power the board from the USBtiny only and disconnect the optocoupler and
-`OUT` while programming (P1 is also MISO).
+Power the board from the USBtiny only (disconnect the 12V supply) while programming.
 
 Toolchain (Ubuntu): `sudo apt install gcc-avr avr-libc binutils-avr avrdude`.
 A udev rule for the USBtiny (`1781:0c9f`, group `plugdev`) lets avrdude run without sudo.
@@ -48,9 +48,7 @@ A udev rule for the USBtiny (`1781:0c9f`, group `plugdev`) lets avrdude run with
 |---------|--------------|
 | `make` | Build `power_ok.hex` |
 | `make flash` | Write the firmware (erases the chip) |
-| `make bod` | Write fuses: `lfuse=0xF1` (16 MHz PLL clock), `hfuse=0xDD` (brown-out detection at 2.7V) |
-| `make fuses` | Read back all fuses |
 | `make clean` | Remove build output |
 
-For a new chip, run `make bod` once, then `make flash`. Expected fuses:
-`lfuse=0xF1`, `hfuse=0xDD`, `efuse=0xFE`.
+Expected fuses:
+`lfuse=0xF1`, `hfuse=0xDF`, `efuse=0xFE`.
